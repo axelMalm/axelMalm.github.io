@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Karaktärsdesigner</title>
+<meta name="claude:search" content="En karaktärsdesigner på svenska. Lägg in en bild, ge karaktären en rubrik och beskrivning och förklara basic attack och två special abilities med delfunktioner och video, som andra kan titta på. Utformad som ett spelkort.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style id="css">
+:root{--bg:#dfe3f0;--card:#fff;--ink:#1c1d3a;--soft:#585a7c;--field:#f0f2f9;--a:#2f7d6d;--b:#7141c4;--c:#c23b62;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14152a;--card:#22243f;--ink:#eceefb;--soft:#a9abcc;--field:#2c2f50;--a:#55c2ab;--b:#ac86f0;--c:#f07597;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14152a;--card:#22243f;--ink:#eceefb;--soft:#a9abcc;--field:#2c2f50;--a:#55c2ab;--b:#ac86f0;--c:#f07597;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Bricolage Grotesque",system-ui,sans-serif;padding:20px 14px}
+main{max-width:860px;margin:auto;background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:18px;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+input,textarea{width:100%;font:inherit;color:inherit;background:var(--field);border:2px solid transparent;border-radius:8px;padding:8px 10px}
+textarea{resize:vertical;min-height:72px}
+input:focus,textarea:focus,button:focus-visible,.pic:focus-within{outline:3px solid var(--b);outline-offset:1px}
+::placeholder{color:var(--soft)}
+#title{font-size:1.9rem;font-weight:800;margin-bottom:10px}
+.pic{position:relative;display:grid;place-items:center;aspect-ratio:4/5;background:var(--field);border:2px dashed var(--soft);border-radius:14px;overflow:hidden;margin-bottom:10px;cursor:pointer;text-align:center;color:var(--soft)}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic input{position:absolute;opacity:0;width:1px;height:1px}
+.atk{border-left:8px solid var(--k);padding-left:12px;margin-bottom:16px}
+h2{margin:0 0 6px;font-size:1.05rem;font-weight:800;color:var(--k)}
+.atk input{margin-bottom:6px;font-weight:800}
+button{font:inherit;color:var(--ink);background:none;border:2px solid var(--ink);border-radius:8px;padding:6px 14px;cursor:pointer}
+footer{max-width:860px;margin:12px auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--soft)}
+video{width:100%;border-radius:8px;margin:6px 0;background:#000;max-height:320px}
+textarea{field-sizing:content}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.file{border:2px solid var(--ink);border-radius:8px;padding:6px 14px;cursor:pointer}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.file:focus-within{outline:3px solid var(--b)}
+.ro input,.ro textarea{background:none;padding-left:0;resize:none}
+.ro .pic{cursor:default;border-style:solid}
+.hud{grid-column:1/-1}
+.stage{position:relative;aspect-ratio:16/9;background:#3a3d55;border-radius:12px;overflow:hidden;margin-bottom:10px}
+.stage img{position:absolute;transform:translate(-50%,-50%);user-select:none}
+.hud label input{width:140px;vertical-align:middle;padding:0}
+.mini{width:44px;height:44px;object-fit:contain;background:#3a3d55;border-radius:6px}
+.item{border:2px solid var(--soft);border-radius:10px;padding:8px;align-items:center}
+.item>input:not([type]){flex:1 1 180px;width:auto}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url("/_blob/ffc2c03145c0ed3ee6c59c65a912ba02") center/100% 100% no-repeat;opacity:.45;pointer-events:none}
+#select h1,footer:not(:empty){background:var(--card);border-radius:12px;padding:8px 12px}
+.stat input[type=number]{padding:4px 8px;background:var(--field)}
+.fx{width:100%;align-items:center}
+.swatch{width:30px;height:30px;padding:0;border-radius:50%}
+.swatch[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
+select{font:inherit;color:inherit;background:var(--field);border-radius:8px;padding:4px}
+footer:not(:empty){position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:5}
+.row .paste{flex:1 1 260px;width:auto;border:2px dashed var(--soft)}
+.wrap{position:relative;display:flex}
+#list .wrap>button:first-child{width:100%;display:block}
+#list .star{position:absolute;top:14px;right:14px;z-index:2;width:28px;height:28px;padding:0;border-radius:50%;font-size:.95rem;line-height:1;background:var(--card);border:2px solid var(--ink)}
+#list .star.on{color:#ffc400;border-color:#ffc400;background:#2a2a2a}
+body.snap>#select,body.snap>#editor,body.snap>footer{display:none!important}
+.stage.move img{cursor:grab;touch-action:none}
+[hidden]{display:none!important}
+.sub{margin:0 0 10px 14px;padding-left:10px;border-left:3px solid var(--k)}
+.sub textarea{min-height:56px;margin-bottom:6px}
+.stats{grid-column:1/-1}
+.stat{display:grid;grid-template-columns:80px 1fr 90px;gap:10px;align-items:center}
+.stat input{padding:0;background:none;accent-color:var(--b)}
+#select{max-width:860px;margin:auto}
+h1{margin:0 0 14px}
+#list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+#list button{padding:8px;background:var(--card);border-width:3px;border-radius:14px;font-weight:800;overflow-wrap:anywhere}
+#list .thumb{display:grid;place-items:center;aspect-ratio:4/5;background:var(--field) center/cover;border-radius:8px;margin-bottom:6px;font-size:2.5rem}
+</style>
+</head>
+<body>
+<div id="select"><h1>Välj karaktär</h1><div id="list"></div></div>
+<main id="editor" hidden></main>
+<footer><button id="back" hidden>Visa alla</button><button id="preview" hidden></button><button id="export" hidden>Exportera som hemsida</button><button id="del" hidden>Ta bort karaktären</button><button id="import" hidden>Hämta mina tidigare sparade karaktärer</button><span id="msg" role="status">Laddar…</span></footer>
+<script>
+const $=id=>document.getElementById(id),STATS=['HP','Styrka','Försvar','Snabbhet'],NAMES=['Basic attack','Special ability 1','Special ability 2'],COL=['a','b','c'];
+const SNAP=[{"aim": {"img": "", "r": 0, "w": 26, "x": 50, "y": 50, "z": 0}, "atk": [{"d": "", "n": "", "subs": [], "v": ""}, {"d": "Upgradable Dash, that when you press button and aim through the air you go in that direction and bite.", "n": "Lunge And Strike", "subs": [{"d": "", "n": "Cancel Surprise on use", "v": ""}], "v": ""}, {"d": "Becomes stealthed and cant be seen from enemy", "n": "Surprise", "subs": [{"d": "", "n": "On fully upgraded no sound from footsteps", "v": ""}], "v": ""}], "bg": "deaf9fdd15cc20ea4ee9a4acfc64e2e7", "desc": "", "fav": false, "hud": [{"group": "1", "img": "94c385e5540c9a38da5e307803356eb8", "name": "3", "r": 1, "w": 15, "x": 36.5, "y": 23.7, "z": 3}, {"group": "1", "img": "94c385e5540c9a38da5e307803356eb8", "name": "1", "r": -87, "w": 9, "x": 32.3, "y": 57, "z": 1}, {"group": "1", "img": "94c385e5540c9a38da5e307803356eb8", "name": "2", "r": -20, "w": 14, "x": 31.8, "y": 38.5, "z": 2}, {"color": "", "group": "2", "img": "e1cec1b3ba4b7d044d4e48f5e1387d61", "speed": 60, "spin": "spin", "w": 15, "x": 50, "y": 50, "z": 4}, {"a": 29, "color": "", "group": "2", "img": "e21ff48a7ee07ef08e03e5525fac02fe", "w": 15, "x": 50, "y": 50, "z": 5}, {"a": 100, "color": "#e02d2d", "group": "2", "img": "e21ff48a7ee07ef08e03e5525fac02fe", "name": "aim", "w": 2, "x": 50, "y": 50, "z": 6}, {"a": 21, "blink": true, "color": "#e02d2d", "group": "2", "img": "e1cec1b3ba4b7d044d4e48f5e1387d61", "name": "HUD-bild 4 kopia", "speed": 7.9, "spin": "swing", "w": 28, "x": 50, "y": 50}], "img": "c601b7342a7b584ba4e804b89bd934ed", "stats": [2070, 2500, 2500, 2500], "title": "Sigü"}, {"aim": {"img": "2cdaeceda47177c3599c2ee4c7d71c22", "w": 44, "x": 50, "y": 50}, "atk": [{"d": "", "n": "", "subs": [], "v": ""}, {"d": "", "n": "Portal 1", "subs": [{"d": "", "n": "Portal 2", "v": ""}], "v": ""}, {"d": "", "n": "Become Ash ", "subs": [{"d": "", "n": "Ressurect out of the ash", "v": ""}], "v": ""}], "bg": "4bd55af252dc15f71357997f478e2c47", "desc": "", "fav": false, "hud": [], "img": "0423270b2ce55df38d02583883ea1d3a", "stats": [2686, 2500, 2500, 2500], "title": "Azul"}, {"aim": {"img": "", "w": 8, "x": 50, "y": 50}, "atk": [{"d": "", "n": "Punch", "subs": [], "v": ""}, {"d": "", "n": "Grapple", "subs": [{"d": "", "n": "Drag To wall", "v": ""}], "v": ""}, {"d": "", "n": "", "subs": [], "v": ""}], "desc": "", "fav": false, "hud": [], "img": "", "stats": [2500, 2500, 2500, 2500], "title": "Grappler"}, {"aim": {"img": "", "w": 8, "x": 50, "y": 50}, "atk": [{"d": "", "n": "", "subs": [], "v": ""}, {"d": "3 Charges", "n": "Scythe Throw", "subs": [{"d": "", "n": "Teleport to it", "v": ""}], "v": ""}, {"d": "Saves your position and can go back to it.", "n": "Anchored", "subs": [], "v": ""}], "desc": "", "fav": false, "hud": [], "img": "", "stats": [2500, 2500, 2500, 2500], "title": "Shizu"}, {"aim": {"img": "", "w": 8, "x": 50, "y": 50}, "atk": [{"d": "", "n": "", "subs": [], "v": ""}, {"d": "", "n": "", "subs": [], "v": ""}, {"d": "", "n": "", "subs": [], "v": ""}], "desc": "", "fav": false, "hud": [], "img": "", "stats": [2500, 2500, 2500, 2500], "title": "(Anubis)"}, {"aim": {"img": "", "w": 8, "x": 50, "y": 50}, "atk": [{"d": "", "n": "", "subs": [], "v": ""}, {"d": "", "n": "", "subs": [], "v": ""}, {"d": "", "n": "Charge Jump", "subs": [], "v": ""}], "desc": "", "fav": false, "hud": [], "img": "", "stats": [2500, 2500, 2500, 2500], "title": "Luf"}, {"aim": {"img": "", "w": 8, "x": 50, "y": 50}, "atk": [{"d": "", "n": "", "subs": [], "v": ""}, {"d": "", "n": "Rewind or slowmotion", "subs": [], "v": ""}, {"d": "", "n": "????", "subs": [], "v": ""}], "desc": "", "hud": [], "img": "", "stats": [2500, 2500, 2500, 2500], "title": "Time And Watch"}];
+let db,assets,downloads,owner=false,preview=false,all={},c=null,cid=null,armed=false,queue=Promise.resolve(),timers={},loaded=false;
+const say=t=>$('msg').textContent=t,ro=()=>!owner||preview,copy=o=>JSON.parse(JSON.stringify(o));
+const url=id=>/^[\w-]+$/.test(id||'')?'/_blob/'+id:'';
+const blank=()=>({hud:[],aim:{img:'',x:50,y:50,w:8},title:'',desc:'',img:'',stats:[2500,2500,2500,2500],atk:[0,1,2].map(()=>({n:'',d:'',v:'',subs:[]}))});
+function el(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
+function write(id,data){
+  queue=queue.then(()=>db.doc('chars/'+id).set(data)).then(()=>say('Sparat'),()=>say('Kunde inte spara. Försök ändra igen om en stund.'));
+}
+function save(ch=c,id=cid){
+  if(ro()&&ch===c)return;
+  all[id]=copy(ch);clearTimeout(timers[id]);say('Sparar…');
+  timers[id]=setTimeout(()=>{if(all[id])write(id,all[id])},800);
+}
+function field(tag,obj,key,label){
+  const f=el(tag,{value:obj[key]||'',placeholder:label,readOnly:ro()});
+  f.setAttribute('aria-label',label);f.hidden=ro()&&!obj[key];
+  const ch=c,id=cid;f.oninput=()=>{obj[key]=f.value;save(ch,id)};return f;
+}
+function picker(label,accept,obj,key){
+  const input=el('input',{type:'file',accept}),ch=c,id=cid;
+  input.onchange=async()=>{for(const f of [...input.files])await upload(f,obj,key,ch,id)};
+  return el('label',{className:'file'},label,input);
+}
+async function upload(f,obj,key,ch,id){
+    if(!f)return;
+    if(!assets)return say('Uppladdning är inte tillgänglig här.');
+    if(f.size>32*1048576)return say('Filen är större än 32 MB. Välj en kortare eller mindre fil.');
+    say('Laddar upp…');
+    try{obj[key]=(await assets.upload(f)).id;save(ch,id);if(c===ch)draw()}
+    catch(e){say('Uppladdningen misslyckades: '+e.message)}
+}
+function pasteBox(obj){
+  const b=el('input',{placeholder:'Klistra in eller dra hit en video'}),ch=c,id=cid;
+  b.setAttribute('aria-label','Klistra in video');
+  const take=(e,data)=>{
+    e.preventDefault();
+    const f=[...data.files].find(x=>x.type.startsWith('video/'));
+    if(f)upload(f,obj,'v',ch,id);
+    else say('Ingen videofil hittades. En länk går inte, och vissa webbläsare kan inte klistra in filer. Dra hit filen eller använd Lägg till video.');
+  };
+  b.onpaste=e=>take(e,e.clipboardData);
+  b.ondragover=e=>e.preventDefault();
+  b.ondrop=e=>take(e,e.dataTransfer);
+  b.oninput=()=>{b.value=''};
+  return b;
+}
+function media(obj){
+  const box=el('div');
+  if(url(obj.v))box.append(el('video',{src:url(obj.v),controls:true,preload:'metadata',playsInline:true}));
+  if(!ro()){
+    const row=el('div',{className:'row'},picker(obj.v?'Byt video':'Lägg till video','video/*',obj,'v'));
+    if(obj.v)row.append(el('button',{textContent:'Ta bort video',onclick:()=>{obj.v='';save();draw()}}));
+    box.append(row,pasteBox(obj));
+  }
+  return box;
+}
+function layers(ch){
+  return [...ch.hud,ch.aim].filter(o=>o.img).sort((a,b)=>(a.z??1e9-a.w)-(b.z??1e9-b.w));
+}
+function tint(img,src,color,keep){
+  if(!/^#[0-9a-f]{6}$/i.test(color||'')){img.src=src;return}
+  const s=new Image();
+  s.onload=()=>{const k=document.createElement('canvas');k.width=s.naturalWidth;k.height=s.naturalHeight;const g=k.getContext('2d');g.drawImage(s,0,0);
+    if(keep){const d=g.getImageData(0,0,k.width,k.height),p=d.data,c=[1,3,5].map(n=>parseInt(color.slice(n,n+2),16));
+      for(let n=0;n<p.length;n+=4){const t=Math.min(1,Math.max(0,(.3*p[n]+.6*p[n+1]+.1*p[n+2]-40)/60));p[n]=c[0]*t;p[n+1]=c[1]*t;p[n+2]=c[2]*t}
+      g.putImageData(d,0,0)}
+    else{g.globalCompositeOperation='source-in';g.fillStyle=color;g.fillRect(0,0,k.width,k.height)}
+    img.src=k.toDataURL()};
+  s.src=src;
+}
+function animate(img,o){
+  const r=Number(o.r)||0,a=(o.a??100)/100,ms=(Number(o.speed)||2)*1000;
+  img.style.opacity=a;
+  const at=d=>({transform:`translate(-50%,-50%) rotate(${d}deg)`});
+  if(o.spin==='spin')img.animate([at(r),at(r+360)],{duration:ms,iterations:Infinity});
+  if(o.spin==='swing')img.animate([at(r-30),at(r+30)],{duration:ms,iterations:Infinity,direction:'alternate',easing:'ease-in-out'});
+  if(o.blink)img.animate([{opacity:a},{opacity:0}],{duration:ms,iterations:Infinity,direction:'alternate'});
+}
+function effects(o,changed){
+  const box=el('div',{className:'row fx'});
+  ['','#7cc4ff','#2f7de1','#173f8a','#ff7b7b','#e02d2d','#8c1414','#f5861f','#ffd829','#5fd35f','#1f8a3b','#000000'].forEach((col,i)=>{
+    const name=['Originalfärg','Ljusblå','Blå','Mörkblå','Ljusröd','Röd','Mörkröd','Orange','Gul','Ljusgrön','Grön','Svart'][i];
+    const b=el('button',{className:'swatch',title:name,textContent:col?'':'✕',onclick:()=>{o.color=col;changed()}});
+    b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',(o.color||'')===col);if(col)b.style.background=col;box.append(b);
+  });
+  const keep=el('input',{type:'checkbox',checked:!!o.keep});keep.style.width='auto';keep.onchange=()=>{o.keep=keep.checked;changed()};
+  box.append(el('label',{},keep,' Behåll svart kontur'));
+  const slider=(text,key,min,max,step,def)=>{const s=el('input',{type:'range',min,max,step,value:o[key]??def});const out=el('output',{textContent:s.value});s.oninput=()=>{out.textContent=s.value};if(key==='speed')s.style.width='min(320px,100%)';s.onchange=()=>{o[key]=+s.value;changed()};return el('label',{},text+' ',s,' ',out)};
+  const spin=el('select',{},el('option',{value:'',textContent:'Ingen'}),el('option',{value:'spin',textContent:'Snurra'}),el('option',{value:'swing',textContent:'Gunga'}));
+  spin.value=o.spin||'';spin.onchange=()=>{o.spin=spin.value;changed()};
+  const blink=el('input',{type:'checkbox',checked:!!o.blink});blink.style.width='auto';blink.onchange=()=>{o.blink=blink.checked;changed()};
+  const group=el('select',{},...['Ingen','Grupp 1','Grupp 2','Grupp 3','Grupp 4'].map((t,i)=>el('option',{value:i||'',textContent:t})));
+  group.value=o.group||'';group.onchange=()=>{o.group=group.value;changed()};
+  box.append(el('label',{},'Grupp ',group),slider('Opacitet','a',0,100,1,100),el('label',{},'Rotationsanimation ',spin),el('label',{},blink,' Blinka'),slider('Tid per varv/blink (sek)','speed',0.1,60,0.1,2));
+  return box;
+}
+function hudView(ch,src,done){
+  const stage=document.createElement('div');stage.className='stage'+(done?' move':'');
+  if(src(ch.bg))stage.style.background='url("'+src(ch.bg)+'") center/cover';
+  const moves=[];
+  layers(ch).forEach(o=>{
+    if(!src(o.img))return;
+    const i=document.createElement('img');tint(i,src(o.img),o.color,o.keep);animate(i,o);i.alt=o===ch.aim?'Template':o.name||'HUD-element';i.title=i.alt;i.draggable=false;
+    const place=()=>{i.style.left=o.x+'%';i.style.top=o.y+'%';i.style.width=o.w+'%';i.style.transform=`translate(-50%,-50%) rotate(${Number(o.r)||0}deg)`};place();moves.push([o,place]);o.place=undefined;
+    if(done){
+      i.onpointerdown=e=>{e.preventDefault();i.setPointerCapture(e.pointerId)};
+      i.onpointermove=e=>{if(!i.hasPointerCapture(e.pointerId))return;const r=stage.getBoundingClientRect(),pc=v=>Math.round(Math.min(100,Math.max(0,v))*10)/10;const team=moves.filter(([m])=>m===o||(o.group&&m.group===o.group));
+        const shift=(k,to)=>{const v=team.map(([m])=>m[k]),d=Math.max(-Math.min(...v),Math.min(100-Math.max(...v),to-o[k]));team.forEach(([m])=>m[k]=Math.round((m[k]+d)*10)/10)};
+        shift('x',(e.clientX-r.left)/r.width*100);shift('y',(e.clientY-r.top)/r.height*100);team.forEach(([,p])=>p())};
+      i.onpointerup=done;
+    }
+    stage.append(i);
+  });
+  return stage;
+}
+function pasteButton(label,obj,key,ch=c,id=cid){
+  const b=el('input',{className:'paste',placeholder:label+': klicka här, tryck Ctrl+V'});
+  b.setAttribute('aria-label',label);
+  const take=(e,data)=>{
+    e.preventDefault();
+    const f=[...data.files,...[...data.items].filter(x=>x.kind==='file').map(x=>x.getAsFile())].find(x=>x&&x.type.startsWith('image/'));
+    if(f)upload(f,obj,key,ch,id);
+    else say('Ingen bild i urklippet. Kopiera själva bilden (inte en länk), eller dra hit filen.');
+  };
+  b.onpaste=e=>take(e,e.clipboardData);
+  b.ondragover=e=>e.preventDefault();
+  b.ondrop=e=>take(e,e.dataTransfer);
+  b.oninput=()=>{b.value=''};
+  return b;
+}
+function hudSection(){
+  const ch=c,id=cid,box=el('section',{className:'hud'},el('h2',{textContent:'Template och HUD'}));
+  const has=url(ch.aim.img)||ch.hud.length||url(ch.bg);box.hidden=ro()&&!has;
+  box.append(hudView(ch,url,ro()?null:()=>save(ch,id)));
+  if(ro())return box;
+  const add={set img(v){ch.hud.push({img:v,x:15+ch.hud.length%5*17,y:85,w:15})}};
+  const more=picker('Lägg till fler HUD-bilder','image/*',add,'img');more.querySelector('input').multiple=true;
+  box.append(el('div',{className:'row'},picker(ch.aim.img?'Byt template':'Lägg till template','image/*',ch.aim,'img'),more,picker(ch.bg?'Byt bakgrundsbild':'Lägg till bakgrundsbild','image/*',ch,'bg'),pasteButton('Klistra in bakgrund',ch,'bg',ch,id),pasteButton('Klistra in template',ch.aim,'img',ch,id),pasteButton('Klistra in HUD-bild',add,'img',ch,id),...(ch.bg?[el('button',{textContent:'Ta bort bakgrund',onclick:()=>{ch.bg='';save(ch,id);draw()}})]:[])));
+  const rows=[];
+  [ch.aim,...ch.hud].forEach((o,n)=>{
+    if(!o.img)return;
+    const name=n?'HUD-bild '+n:'Template',size=el('input',{type:'range',min:2,max:100,value:o.w});
+    size.oninput=()=>{o.w=+size.value;box.querySelector('.stage').replaceWith(hudView(ch,url,()=>save(ch,id)));save(ch,id)};
+    const rm=el('button',{textContent:'Ta bort',onclick:()=>{if(n)ch.hud.splice(n-1,1);else o.img='';save(ch,id);draw()}});
+    const row=el('div',{className:'row'});
+    row.append(el('img',{className:'mini',src:url(o.img),alt:name}));
+    const mini=row.firstChild;tint(mini,url(o.img),o.color,o.keep);mini.style.transform=`rotate(${Number(o.r)||0}deg)`;
+    if(n){
+      const f=el('input',{value:o.name||'',placeholder:'Namn på '+name});f.setAttribute('aria-label','Namn på '+name);
+      f.oninput=()=>{o.name=f.value;box.querySelector('.stage').replaceWith(hudView(ch,url,()=>save(ch,id)));save(ch,id)};
+      row.append(f);
+    }
+    const turn=el('input',{type:'range',min:-180,max:180,value:o.r||0}),deg=el('output',{textContent:(o.r||0)+'°'});
+    turn.oninput=()=>{o.r=+turn.value;mini.style.transform=`rotate(${o.r}deg)`;deg.textContent=o.r+'°';box.querySelector('.stage').replaceWith(hudView(ch,url,()=>save(ch,id)));save(ch,id)};
+    const reset=(text,key,val)=>el('button',{textContent:text,onclick:()=>{o[key]=val;save(ch,id);draw()}});
+    const order=layers(ch),at=order.indexOf(o);
+    const layer=(text,step)=>el('button',{textContent:text,disabled:!order[at+step],onclick:()=>{[order[at],order[at+step]]=[order[at+step],order[at]];order.forEach((x,z)=>x.z=z);save(ch,id);draw()}});
+    row.append(el('span',{textContent:'Lager '+(at+1)+' av '+order.length}),layer('Flytta fram',1),layer('Flytta bak',-1));
+    row.append(el('label',{},(n?'Storlek ':name+', storlek '),size),reset('Återställ storlek','w',n?15:8),el('label',{},'Rotation ',turn,deg),reset('Återställ rotation','r',0),el('button',{textContent:'Centrera',onclick:()=>{o.x=o.y=50;save(ch,id);draw()}}),el('button',{textContent:'Duplicera',onclick:()=>{const d=copy(o);delete d.z;d.x=Math.min(100,o.x+4);d.y=Math.max(0,o.y-4);d.name=(o.name||name)+' kopia';ch.hud.push(d);save(ch,id);draw()}}),rm);row.append(effects(o,()=>{save(ch,id);draw()}));row.classList.add('item');rows.push([at,row]);
+  });
+  box.append(...rows.sort((a,b)=>b[0]-a[0]).map(r=>r[1]));
+  return box;
+}
+function draw(){
+  const left=el('section'),right=el('section'),stats=el('section',{className:'stats'},el('h2',{textContent:'Stats'}));
+  const title=field('input',c,'title','Karaktärens namn');title.id='title';
+  const pic=el(ro()?'div':'label',{className:'pic'});
+  if(url(c.img))pic.append(el('img',{src:url(c.img),alt:'Karaktärens bild'}));
+  if(!ro()){const p=picker(c.img?'Byt bild':'Tryck för att lägga in en bild','image/*',c,'img');p.style.cssText='position:relative;background:var(--card)';pic.append(p)}
+  pic.hidden=ro()&&!c.img;
+  left.append(title,...(ro()?[]:[el('button',{textContent:c.fav?'★ Favorit':'☆ Gör till favorit',onclick:()=>{c.fav=!c.fav;save();draw()}})]),pic,...(ro()?[]:[pasteButton('Klistra in karaktärsbild',c,'img')]),field('textarea',c,'desc','Beskrivning'));
+  c.atk.forEach((a,i)=>{
+    const box=el('div',{className:'atk'},el('h2',{textContent:NAMES[i]}),field('input',a,'n','Namn'),field('textarea',a,'d','Förklaring'),media(a));
+    box.style.setProperty('--k',`var(--${COL[i]})`);
+    if(i){
+      a.subs.forEach((s,j)=>{
+        const sub=el('div',{className:'sub'},field('input',s,'n','Delfunktionens namn'),field('textarea',s,'d','Vad gör den?'),media(s));
+        if(!ro())sub.append(el('button',{textContent:'Ta bort delfunktion',onclick:()=>{a.subs.splice(j,1);save();draw()}}));
+        box.append(sub);
+      });
+      if(!ro())box.append(el('button',{textContent:'Lägg till delfunktion',onclick:()=>{a.subs.push({n:'',d:'',v:''});save();draw()}}));
+    }
+    right.append(box);
+  });
+  STATS.forEach((n,i)=>{
+    const out=el('input',{type:'number',min:0,max:5000,value:c.stats[i],readOnly:ro()});out.setAttribute('aria-label',n);
+    const r=el('input',{type:'range',min:0,max:5000,value:c.stats[i],disabled:ro()});
+    const ch=c,id=cid,set=v=>{ch.stats[i]=Math.round(Math.min(5000,Math.max(0,+v||0)));r.value=ch.stats[i];save(ch,id)};
+    r.oninput=()=>{set(r.value);out.value=ch.stats[i]};
+    out.oninput=()=>set(out.value);
+    out.onchange=()=>{out.value=ch.stats[i]};
+    stats.append(el('label',{className:'stat'},n,r,out));
+  });
+  $('editor').replaceChildren(left,right,hudSection(),stats);
+}
+function view(){
+  const open=!!c;
+  $('select').hidden=open;$('editor').hidden=!open;$('editor').classList.toggle('ro',ro());
+  $('back').hidden=!open;$('del').hidden=!open||ro();
+  $('export').hidden=!owner||!downloads;
+  $('preview').hidden=!owner;$('preview').textContent=preview?'Tillbaka till redigering':'Visa som andra ser den';
+  if(open)draw();else list();
+}
+function card(name,img,icon,fn,fav){
+  const t=el('span',{className:'thumb',textContent:url(img)?'':icon});
+  if(url(img))t.style.backgroundImage=`url("${url(img)}")`;
+  const wrap=el('div',{className:'wrap'},el('button',{onclick:fn},t,(fav&&fav.on?'★ ':'')+name));
+  if(fav&&owner)wrap.append(el('button',{className:'star'+(fav.on?' on':''),textContent:fav.on?'★':'☆',title:fav.on?'Ta bort favorit':'Markera som favorit',onclick:fav.toggle}));
+  $('list').append(wrap);
+}
+function open(id){cid=id;c=Object.assign(blank(),copy(all[id]||{}));say('');view()}
+function list(){
+  $('list').replaceChildren();
+  Object.keys(all).sort((a,b)=>(!!all[b].fav-!!all[a].fav)||(all[a].title||'Namnlös').localeCompare(all[b].title||'Namnlös','sv')).forEach(id=>card(all[id].title||'Namnlös',all[id].img,'?',()=>open(id),{on:!!all[id].fav,toggle:()=>{all[id].fav=!all[id].fav;write(id,copy(all[id]));list()}}));
+  if(!ro())card('Ny karaktär','','+',()=>open('k'+Date.now()));
+  else if(!Object.keys(all).length)$('list').textContent='Inga karaktärer än.';
+}
+function local(){try{return JSON.parse(localStorage.getItem('karaktarer'))||[]}catch(e){return[]}}
+$('back').onclick=()=>{c=null;say('');view()};
+$('preview').onclick=()=>{preview=!preview;view()};
+$('del').onclick=()=>{
+  if(!armed){armed=true;$('del').textContent='Tryck igen för att ta bort';setTimeout(()=>{armed=false;$('del').textContent='Ta bort karaktären'},3000);return}
+  armed=false;$('del').textContent='Ta bort karaktären';
+  const id=cid;clearTimeout(timers[id]);delete all[id];c=null;view();
+  queue=queue.then(()=>db.doc('chars/'+id).delete()).then(()=>say('Borttagen'),()=>say('Kunde inte ta bort.'));
+};
+$('import').onclick=async()=>{
+  $('import').hidden=true;say('Hämtar…');
+  try{
+    for(const[i,s]of local().entries()){
+      const n=blank(),k=s.v===3?1:s.v===2?.5:50;
+      n.title=s.title||'';n.desc=s.desc||'';
+      n.stats=n.stats.map((d,j)=>s['s'+j]==null?d:Math.round(s['s'+j]*k));
+      n.atk.forEach((a,j)=>{a.n=s['n'+j]||'';a.d=s['d'+j]||'';a.subs=(s['x'+j]||[]).map(x=>({n:x.n,d:x.d,v:''}))});
+      if(s.image&&assets)n.img=(await assets.upload(await(await fetch(s.image)).blob().catch(()=>{const[m,b]=s.image.split(',');return new Blob([Uint8Array.from(atob(b),x=>x.charCodeAt(0))],{type:m.slice(5).split(';')[0]})}))).id;
+      await db.doc('chars/old'+i).set(n);
+    }
+    say('Hämtat');
+  }catch(e){say('Kunde inte hämta allt: '+e.message);$('import').hidden=false}
+};
+function site(chars,stats,names,src=s=>s){
+  const root=document.getElementById('app');
+  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+  const video=(box,id)=>{if(src(id)){const v=el('video');v.controls=true;v.playsInline=true;v.src=src(id);box.append(v)}};
+  const attack=(box,a,tag)=>{if(a.n)box.append(el(tag,'',a.n));if(a.d)box.append(el('p','',a.d));video(box,a.v)};
+  function list(){
+    const wrap=el('div'),grid=el('div');wrap.id='select';grid.id='list';
+    [...chars].sort((a,b)=>(!!b.fav-!!a.fav)||(a.title||'').localeCompare(b.title||'','sv')).forEach(c=>{const b=el('button'),t=el('span','thumb',src(c.img)?'':'?');if(src(c.img))t.style.backgroundImage='url("'+src(c.img)+'")';b.append(t,(c.fav?'★ ':'')+(c.title||'Namnlös'));b.onclick=()=>show(c);grid.append(b)});
+    wrap.append(el('h1','','Välj karaktär'),grid);root.replaceChildren(wrap);
+  }
+  function show(c){
+    const main=el('main'),left=el('section'),right=el('section'),st=el('section','stats');
+    left.append(el('h1','',c.title||'Namnlös'));
+    if(src(c.img)){const p=el('div','pic'),i=el('img');i.src=src(c.img);i.alt=c.title;p.append(i);left.append(p)}
+    left.append(el('p','',c.desc));
+    c.atk.forEach((a,i)=>{
+      const box=el('div','atk');box.style.setProperty('--k','var(--'+'abc'[i]+')');box.append(el('h2','',names[i]));attack(box,a,'h3');
+      a.subs.forEach(s=>{const sub=el('div','sub');attack(sub,s,'h4');box.append(sub)});right.append(box);
+    });
+    st.append(el('h2','','Stats'));
+    stats.forEach((n,i)=>{const row=el('div','stat'),m=el('meter');m.max=5000;m.value=c.stats[i];m.style.width='100%';row.append(el('span','',n),m,el('span','',Number(c.stats[i]).toLocaleString('sv-SE')));st.append(row)});
+    main.append(left,right);
+    if(src(c.aim.img)||c.hud.length||src(c.bg)){const h=el('section','hud');h.append(el('h2','','Template och HUD'),hudView(c,src));main.append(h)}
+    main.append(st);
+    const back=el('button','','Visa alla');back.onclick=list;
+    const foot=el('footer');foot.append(back);root.replaceChildren(main,foot);scrollTo(0,0);
+  }
+  list();
+}
+async function dataUrl(id){
+  if(!url(id))return '';
+  const r=await fetch(url(id));if(!r.ok)throw new Error('en bild eller video kunde inte hämtas');
+  const b=await r.blob();
+  return new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)});
+}
+$('export').onclick=async()=>{
+  $('export').disabled=true;say('Skapar hemsidan…');
+  try{
+    const chars=Object.keys(all).sort().map(id=>Object.assign(blank(),copy(all[id])));
+    for(const ch of chars){
+      ch.img=await dataUrl(ch.img);
+      ch.bg=await dataUrl(ch.bg);
+      for(const o of [ch.aim,...ch.hud])o.img=await dataUrl(o.img);
+      for(const a of ch.atk){a.v=await dataUrl(a.v);for(const s of a.subs)s.v=await dataUrl(s.v)}
+    }
+    const bg='ffc2c03145c0ed3ee6c59c65a912ba02',css=$('css').textContent.replace('/_blob/'+bg,await dataUrl(bg));
+    const json=JSON.stringify(chars).replace(/</g,'\\u003c');
+    const page='<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Karaktärer</title><style>'+css+'</style></head><body><div id="app"></div><script>'+tint+';'+animate+';'+layers+';'+hudView+';('+site+')('+json+','+JSON.stringify(STATS)+','+JSON.stringify(NAMES)+')<\/script></body></html>';
+    await downloads.save({filename:'character-creator.html',data:new Blob([page],{type:'text/html'})});
+    say('Hemsidan är sparad');
+  }catch(e){say('Exporten blev inte av: '+e.message)}
+  $('export').disabled=false;
+};
+if(SNAP.length){
+  document.body.classList.add('snap');say('');
+  const app=el('div',{id:'app'});document.body.prepend(app);
+  site(SNAP.map(x=>Object.assign(blank(),x)),STATS,NAMES,url);
+}
+(async()=>{
+  const use=n=>window.claude?claude.use(n):null;
+  db=await use('db');
+  if(!db){if(!SNAP.length)say('Karaktärerna kunde inte laddas.');return}
+  document.body.classList.remove('snap');document.getElementById('app')?.remove();
+  const user=await use('user');owner=!!(await user?.canEdit());
+  if(owner){assets=await use('assets');downloads=await use('downloads')}
+  db.collection('chars').onSnapshot(snap=>{
+    all={};snap.docs.forEach(d=>all[d.id]=copy(d.data()));
+    if(!loaded){loaded=true;say('')}
+    $('import').hidden=!(owner&&!snap.docs.length&&!snap.metadata?.fromCache&&local().length);
+    if(!c)view();
+  },()=>say('Kunde inte läsa karaktärerna. Ladda om sidan.'));
+})();
+</script>
+</body>
+</html>
